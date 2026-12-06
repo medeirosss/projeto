@@ -201,10 +201,12 @@
 
     <section id="settingsUsersSection" class="hidden-section report-section">
       <div class="toolbar"><div class="title">Usuários · Acesso ao portal</div></div>
+      <div class="card"><div class="card-header">Domínios de autenticação</div><div class="form-body"><p>Somente domínios habilitados aparecem no login. Para novos domínios, autorize grupos no formato dominio.local\Grupo.</p><div id="realmRows"></div><button class="btn" id="realmAdd" type="button">Adicionar domínio</button> <button class="btn primary" id="realmSave" type="button">Salvar domínios</button><p id="realmStatus" role="status"></p></div></div>
+      <div class="card"><div class="card-header">Usuários locais</div><div class="form-body"><div id="localRows"></div><form id="localForm"><div class="form-grid"><div class="field"><label for="localName">Usuário</label><input id="localName" required></div><div class="field"><label for="localPass">Senha temporária (vazio mantém a atual)</label><input id="localPass" type="password" autocomplete="new-password"></div><div class="field"><label for="localRole">Role</label><select id="localRole"><option>viewer</option><option>operator</option><option>admin</option></select></div><label><input id="localEnabled" type="checkbox" checked> Habilitado</label></div><button class="btn primary" type="submit">Salvar usuário local</button></form><p id="localStatus" role="status"></p></div></div>
       <div class="card"><div class="card-header">Usuários e grupos autorizados do AD</div><div class="form-body">
         <div class="notice">A aplicação valida a senha diretamente no Active Directory e não armazena credenciais do usuário. Aqui ficam apenas usuários/grupos autorizados e suas roles.</div>
         <div class="form-grid">
-          <div class="field"><label>Usuário AD autorizado</label><input id="auth_username" type="text" placeholder="usuario@dominio.local ou DOMINIO\usuario"></div>
+          <div class="field"><label>Usuário AD autorizado</label><input id="auth_username" type="text" placeholder="usuario@dominio.local"></div>
           <div class="field"><label>Role</label><select id="auth_user_role"><option value="viewer">viewer</option><option value="operator">operator</option><option value="admin">admin</option></select></div>
           <div class="field"><label>Grupo AD autorizado</label><input id="auth_group_name" type="text" placeholder="GG-Centric-Portal-Admins"></div>
           <div class="field"><label>Role do grupo</label><select id="auth_group_role"><option value="viewer">viewer</option><option value="operator">operator</option><option value="admin">admin</option></select></div>
@@ -265,4 +267,4 @@
 
   </main>
 </div>
-<script src="/assets/common.js?v=6.0.1"></script><script src="/assets/settings.js"></script></body></html>
+<script src="/assets/common.js?v=6.0.1"></script><script src="/assets/settings.js"></script><script src="/assets/auth-settings-6.6.js"></script></body></html>

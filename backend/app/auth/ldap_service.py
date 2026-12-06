@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import ssl
+from ldap3.utils.conv import escape_filter_chars
 from typing import Any, Dict, List
 from urllib.parse import urlparse
 
@@ -75,20 +77,22 @@ def _get_auth_ad_settings() -> Dict[str, Any]:
     }
 
 
-def authenticate_and_get_groups(username: str, password: str) -> Dict[str, Any]:
+def authenticate_and_get_groups(username: str, password: str, ad: Dict[str, Any] | None = None) -> Dict[str, Any]:
     username = (username or "").strip()
     password = password or ""
     if not username or not password:
         raise RuntimeError("Usuário e senha são obrigatórios.")
 
-    ad = _get_auth_ad_settings()
+    ad = ad or _get_auth_ad_settings()
     host, port, use_ssl = _parse_ldap_target(ad["dc_host"], ad["use_ssl"], ad["ldap_port"])
     bind_user = _normalize_bind_user(username, ad["domain_name"])
-    tls_config = Tls(validate=0) if use_ssl else None
+    tls_config = Tls(validate=ssl.CERT_REQUIRED)
+    if not use_ssl and not ad.get("allow_plain_ldap", False):
+        raise RuntimeError("LDAP sem TLS não autorizado.")
     server = Server(host, port=port, use_ssl=use_ssl, get_info=ALL, tls=tls_config, connect_timeout=15)
 
     try:
-        conn = Connection(server, user=bind_user, password=password, authentication="SIMPLE", auto_bind=True, receive_timeout=20)
+        conn = Connection(server, user=bind_user, password=password, authentication="SIMPLE", auto_bind=True, receive_timeout=20, auto_referrals=False)
     except Exception as exc:
         protocol = "LDAPS" if use_ssl else "LDAP"
         raise RuntimeError(f"Falha na autenticação AD via {protocol}: {exc}") from exc
@@ -100,12 +104,16 @@ def authenticate_and_get_groups(username: str, password: str) -> Dict[str, Any]:
             sam = _sam_from_username(username)
             conn.search(
                 search_base=ad["base_dn"],
-                search_filter=f"(&(objectClass=user)(sAMAccountName={sam}))",
+                search_filter=f"(&(objectClass=user)(sAMAccountName={escape_filter_chars(sam)}))",
                 search_scope=SUBTREE,
                 attributes=["memberOf", "displayName", "userPrincipalName", "sAMAccountName"],
             )
+            if len(conn.entries) != 1:
+                raise RuntimeError("Identidade AD não localizada no domínio selecionado.")
             if conn.entries:
                 entry = conn.entries[0]
+                if str(entry.userPrincipalName).lower() != bind_user.lower():
+                    raise RuntimeError("Identidade AD divergente.")
                 display_name = str(getattr(entry, "displayName", "") or sam)
                 raw_groups = getattr(entry, "memberOf", []) or []
                 for item in raw_groups:

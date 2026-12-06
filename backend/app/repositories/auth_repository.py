@@ -56,19 +56,19 @@ def get_allowed_group_roles(user_groups: list[str]) -> list[str]:
         return [_normalize_role(row["role"]) for row in rows]
 
 
-def resolve_authorized_role(username: str, groups: list[str]) -> Optional[str]:
+def resolve_authorized_role(username: str, groups: list[str], domain: str | None = None, legacy_groups: bool = False) -> Optional[str]:
     # Bootstrap for new/lab installations: when no allowed user/group exists yet,
     # the first successfully authenticated AD user can enter as admin and configure access.
     # Disable by setting AUTH_BOOTSTRAP_EMPTY_ADMINS=false.
     import os
-    if count_enabled_authorizers() == 0 and os.getenv("AUTH_BOOTSTRAP_EMPTY_ADMINS", "true").lower() == "true":
+    if domain is None and count_enabled_authorizers() == 0 and os.getenv("AUTH_BOOTSTRAP_EMPTY_ADMINS", "false").lower() == "true":
         return "admin"
 
     roles: list[str] = []
     user_role = get_allowed_user_role(username)
     if user_role:
         roles.append(user_role)
-    roles.extend(get_allowed_group_roles(groups))
+    roles.extend(get_allowed_group_roles(([f"{domain}\\{g}" for g in groups] + (groups if legacy_groups else [])) if domain else groups))
     if not roles:
         return None
     return _best_role(roles)

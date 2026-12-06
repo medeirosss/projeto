@@ -279,6 +279,7 @@ async function bootSettings(){
 
 
 async function loadAuthAccess(){
+  if(window.loadAuth66) window.loadAuth66();
   const usersBody = document.getElementById('allowedUsersTable');
   const groupsBody = document.getElementById('allowedGroupsTable');
   if(!usersBody || !groupsBody) return;
@@ -286,7 +287,7 @@ async function loadAuthAccess(){
     const [usersRes, groupsRes] = await Promise.all([fetch('/api/auth/allowed-users'), fetch('/api/auth/allowed-groups')]);
     const users = await usersRes.json();
     const groups = await groupsRes.json();
-    usersBody.innerHTML = (users.users || []).map(u => `<tr><td>${u.username}</td><td>${u.role}</td><td>${u.enabled ? 'Ativo' : 'Inativo'}</td><td><button class="btn danger auth-del-user" data-id="${u.id}" type="button">Remover</button></td></tr>`).join('') || '<tr><td colspan="4">Nenhum usuário configurado. Enquanto vazio, o bootstrap pode liberar o primeiro login AD como admin.</td></tr>';
+    usersBody.innerHTML = (users.users || []).map(u => `<tr><td>${u.username}</td><td>${u.role}</td><td>${u.enabled ? 'Ativo' : 'Inativo'}</td><td><button class="btn danger auth-del-user" data-id="${u.id}" type="button">Remover</button></td></tr>`).join('') || '<tr><td colspan="4">Nenhum usuário configurado. Autorize explicitamente usuários ou grupos AD.</td></tr>';
     groupsBody.innerHTML = (groups.groups || []).map(g => `<tr><td>${g.group_name}</td><td>${g.role}</td><td>${g.enabled ? 'Ativo' : 'Inativo'}</td><td><button class="btn danger auth-del-group" data-id="${g.id}" type="button">Remover</button></td></tr>`).join('') || '<tr><td colspan="4">Nenhum grupo configurado.</td></tr>';
     document.querySelectorAll('.auth-del-user').forEach(btn => btn.addEventListener('click', async ()=>{ await fetch(`/api/auth/allowed-users/${btn.dataset.id}`, {method:'DELETE'}); await loadAuthAccess(); }));
     document.querySelectorAll('.auth-del-group').forEach(btn => btn.addEventListener('click', async ()=>{ await fetch(`/api/auth/allowed-groups/${btn.dataset.id}`, {method:'DELETE'}); await loadAuthAccess(); }));
