@@ -31,3 +31,37 @@ def validate_graph(graph):
     visit(roots[0])
     if len(visited)!=len(index):raise ValueError('Unreachable nodes')
     return graph
+
+OUTPUTS={'check_port':{'open':'bool'},'check_service':{'exists':'bool','status':'status'},'check_process':{'found':'bool','count':'int'},'execute_script':{'success':'bool','exit_code':'int','output':'str'},'approval':{'approved':'bool'}}
+
+def validate_parameters(graph):
+    nodes={n['id']:n for n in graph['nodes']}
+    parents={k:set() for k in nodes}
+    for e in graph['edges']:parents[e['target']].add(e['source'])
+    from functools import lru_cache
+    @lru_cache(None)
+    def guaranteed(k):
+        return set.intersection(*(guaranteed(p)|{p} for p in parents[k])) if parents[k] else set()
+    for k,n in nodes.items():
+        c=n.get('config',{}); t=n['type']
+        def fail(message):raise ValueError(f'{t} ({k}): {message}')
+        def integer(key,lo,hi):
+            v=c.get(key)
+            if type(v) is not int or not lo<=v<=hi:fail(f'{key} inválido')
+        if t=='check_port':
+            integer('port',1,65535)
+            if 'timeout' in c:integer('timeout',1,300)
+        if t in ('check_service','check_process','create_alert','approval'):
+            key={'check_service':'service','check_process':'process','create_alert':'title','approval':'reason'}[t]
+            if not isinstance(c.get(key),str) or not c[key].strip():fail(f'{key} obrigatório')
+        if t=='create_alert' and c.get('severity') not in ('low','medium','high','critical'):fail('severity inválida')
+        if t=='delay':integer('seconds',1,86400)
+        if t=='execute_script' and not str(c.get('script_id') or '').isdigit():fail('script obrigatório')
+        if t=='condition':
+            source=c.get('source_node_id'); field=c.get('variable'); op=c.get('operator'); value=c.get('value')
+            if not isinstance(source,str) or source not in guaranteed(k):fail('Selecione um nó de origem disponível em todos os caminhos')
+            kind=OUTPUTS.get(nodes[source]['type'],{}).get(field) if isinstance(field,str) else None
+            if not kind:fail('Variável inválida')
+            if op not in ['equals','not_equals']+({'int':['gt','lt'],'str':['contains']}.get(kind,[])):fail('Operador inválido')
+            if not {'bool':lambda:type(value) is bool,'int':lambda:type(value) is int,'str':lambda:isinstance(value,str),'status':lambda:value in ('running','stopped','not_found')}[kind]():fail('Valor incompatível')
+    return graph
