@@ -78,3 +78,8 @@ async def attack_simulator_page():
 @router.get("/configuracoes", response_class=HTMLResponse)
 async def settings_page():
     return serve_frontend_file("settings.html")
+
+
+@router.get("/validacoes/soar", response_class=HTMLResponse)
+async def soar_page():
+    return serve_frontend_file("soar.html")

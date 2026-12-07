@@ -340,6 +340,7 @@ async function runMagiCheck(id,planOnly){
 async function syncRepositories(){const out=document.getElementById('magiCheckResult');out.textContent='Sincronizando...';try{const d=await fetchJson('/api/repositories/sync',{method:'POST'});out.textContent=jsonPretty(d);await loadRepositories();await loadMagiChecks();}catch(e){out.textContent=e.message;}}
 
 function showValidationSection(key){
+  if(key==='soar'){location.href='/validacoes/soar';return;}
   const tasks = document.getElementById('tasksSection');
   const history = document.getElementById('historySection');
   const repositories = document.getElementById('repositoriesSection');
@@ -354,7 +355,7 @@ function showValidationSection(key){
 function bindValidationsUi(){
   buildHeader('validations');
   initializeBranding();
-  renderModuleSidebar('validationsSidebar', [{title:'Validação', items:[{key:'tasks', label:'Tarefas'},{key:'repositories', label:'Repositórios'},{key:'history', label:'Histórico'}]}], showValidationSection);
+  renderModuleSidebar('validationsSidebar', [{title:'Validação', items:[{key:'tasks', label:'Tarefas'},{key:'repositories', label:'Repositórios'},{key:'history', label:'Histórico'},{key:'soar', label:'SOAR Lite'}]}], showValidationSection);
   document.getElementById('repositoriesSyncBtn')?.addEventListener('click', syncRepositories);
   document.getElementById('magiCheckSearch')?.addEventListener('input', ()=>{clearTimeout(window.__magiCheckTimer);window.__magiCheckTimer=setTimeout(loadMagiChecks,250);});
   document.getElementById('validationRepository')?.addEventListener('change', loadMagiChecks);

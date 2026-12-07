@@ -43,7 +43,7 @@ def _module_for_path(path: str) -> str | None:
         return "actions"
     if path.startswith("/alertas") or path.startswith("/api/alerts"):
         return "alerts"
-    if path.startswith("/validacoes") or path.startswith("/api/validations"):
+    if path.startswith("/validacoes") or path.startswith("/api/validations") or path.startswith("/api/soar"):
         return "validations"
     if path.startswith("/configuracoes") or path.startswith("/api/settings") or path.startswith("/api/auth/allowed") or path.startswith("/api/auth/admin/"):
         return "settings"

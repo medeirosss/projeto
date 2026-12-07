@@ -20,6 +20,8 @@ MODULE_BY_PATH = {
     "/acoes": "actions",
     "/instalador": "actions",
     "/api/actions": "actions",
+    "/api/soar": "actions",
+    "/validacoes/soar": "actions",
     "/alertas": "alerts",
     "/api/alerts": "alerts",
     "/configuracoes": "settings",
